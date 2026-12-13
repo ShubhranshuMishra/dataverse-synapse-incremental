@@ -1,0 +1,11 @@
+{
+  "entities": [{
+    "name": "account",
+    "attributes": [
+      {"name":"Id","dataType":"guid"},
+      {"name":"name","dataType":"string"},
+      {"name":"versionnumber","dataType":"int64"},
+      {"name":"IsDelete","dataType":"boolean"}
+    ]
+  }]
+}
