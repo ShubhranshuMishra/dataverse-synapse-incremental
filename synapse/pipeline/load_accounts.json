@@ -1,0 +1,220 @@
+{
+  "name": "load_accounts",
+  "properties": {
+    "parameters": {
+      "batch": {
+        "type": "String"
+      }
+    },
+    "activities": [
+      {
+        "name": "Inspect",
+        "type": "GetMetadata",
+        "dependsOn": [],
+        "typeProperties": {
+          "dataset": {
+            "referenceName": "account_folder",
+            "type": "DatasetReference",
+            "parameters": {
+              "batch": {
+                "type": "Expression",
+                "value": "@pipeline().parameters.batch"
+              }
+            }
+          },
+          "fieldList": [
+            "exists",
+            "childItems"
+          ],
+          "storeSettings": {
+            "type": "AzureBlobFSReadSettings",
+            "recursive": false
+          },
+          "formatSettings": {
+            "type": "BinaryReadSettings"
+          }
+        }
+      },
+      {
+        "name": "CsvFiles",
+        "type": "Filter",
+        "dependsOn": [
+          {
+            "activity": "Inspect",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "type": "Expression",
+            "value": "@if(activity('Inspect').output.exists, activity('Inspect').output.childItems, json('[]'))"
+          },
+          "condition": {
+            "type": "Expression",
+            "value": "@and(equals(item().type,'File'),endsWith(item().name,'.csv'))"
+          }
+        }
+      },
+      {
+        "name": "HasCsv",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "CsvFiles",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "type": "Expression",
+            "value": "@greater(length(activity('CsvFiles').output.value),0)"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "ReadModel",
+              "type": "Lookup",
+              "dependsOn": [],
+              "typeProperties": {
+                "source": {
+                  "type": "JsonSource",
+                  "storeSettings": {
+                    "type": "AzureBlobFSReadSettings",
+                    "recursive": false
+                  },
+                  "formatSettings": {
+                    "type": "JsonReadSettings"
+                  }
+                },
+                "dataset": {
+                  "referenceName": "model",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "batch": {
+                      "type": "Expression",
+                      "value": "@pipeline().parameters.batch"
+                    }
+                  }
+                },
+                "firstRowOnly": true
+              }
+            },
+            {
+              "name": "CheckModel",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [
+                {
+                  "activity": "ReadModel",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "typeProperties": {
+                "storedProcedureName": "dbo.check_model",
+                "storedProcedureParameters": {
+                  "model": {
+                    "value": {
+                      "type": "Expression",
+                      "value": "@string(activity('ReadModel').output.firstRow)"
+                    },
+                    "type": "String"
+                  }
+                }
+              },
+              "linkedServiceName": {
+                "referenceName": "warehouse",
+                "type": "LinkedServiceReference"
+              }
+            },
+            {
+              "name": "Stage",
+              "type": "Copy",
+              "dependsOn": [
+                {
+                  "activity": "CheckModel",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "typeProperties": {
+                "source": {
+                  "type": "AzureSqlSource",
+                  "sqlReaderQuery": {
+                    "type": "Expression",
+                    "value": "@concat('SELECT account_id, account_name, version_number, delete_flag FROM dbo.account_changes WHERE batch = N''',replace(pipeline().parameters.batch,'''',''''''),'''')"
+                  },
+                  "additionalColumns": [
+                    {
+                      "name": "run_id",
+                      "value": {
+                        "type": "Expression",
+                        "value": "@pipeline().RunId"
+                      }
+                    }
+                  ]
+                },
+                "sink": {
+                  "type": "AzureSqlSink",
+                  "writeBehavior": "insert"
+                },
+                "enableStaging": false
+              },
+              "inputs": [
+                {
+                  "referenceName": "account_changes",
+                  "type": "DatasetReference"
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "account_stage",
+                  "type": "DatasetReference"
+                }
+              ]
+            },
+            {
+              "name": "Apply",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [
+                {
+                  "activity": "Stage",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "typeProperties": {
+                "storedProcedureName": "dbo.apply_accounts",
+                "storedProcedureParameters": {
+                  "run_id": {
+                    "value": {
+                      "type": "Expression",
+                      "value": "@pipeline().RunId"
+                    },
+                    "type": "String"
+                  },
+                  "batch": {
+                    "value": {
+                      "type": "Expression",
+                      "value": "@pipeline().parameters.batch"
+                    },
+                    "type": "String"
+                  }
+                }
+              },
+              "linkedServiceName": {
+                "referenceName": "warehouse",
+                "type": "LinkedServiceReference"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
