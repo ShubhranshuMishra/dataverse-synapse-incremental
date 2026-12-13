@@ -1,0 +1,9 @@
+{
+  "name": "lake",
+  "properties": {
+    "type": "AzureBlobFS",
+    "typeProperties": {
+      "url": "https://STORAGE.dfs.core.windows.net"
+    }
+  }
+}

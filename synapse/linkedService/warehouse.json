@@ -1,0 +1,14 @@
+{
+  "name": "warehouse",
+  "properties": {
+    "type": "AzureSqlDatabase",
+    "version": "2.0",
+    "typeProperties": {
+      "server": "SERVER.database.windows.net",
+      "database": "DATABASE",
+      "authenticationType": "SystemAssignedManagedIdentity",
+      "encrypt": "mandatory",
+      "trustServerCertificate": false
+    }
+  }
+}

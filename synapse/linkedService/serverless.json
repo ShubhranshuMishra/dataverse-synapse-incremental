@@ -1,0 +1,14 @@
+{
+  "name": "serverless",
+  "properties": {
+    "type": "AzureSqlDatabase",
+    "version": "2.0",
+    "typeProperties": {
+      "server": "WORKSPACE-ondemand.sql.azuresynapse.net",
+      "database": "DATABASE",
+      "authenticationType": "SystemAssignedManagedIdentity",
+      "encrypt": "mandatory",
+      "trustServerCertificate": false
+    }
+  }
+}
