@@ -1,0 +1,14 @@
+{
+  "name": "account_stage",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "warehouse",
+      "type": "LinkedServiceReference"
+    },
+    "type": "AzureSqlTable",
+    "typeProperties": {
+      "schema": "dbo",
+      "table": "account_stage"
+    }
+  }
+}

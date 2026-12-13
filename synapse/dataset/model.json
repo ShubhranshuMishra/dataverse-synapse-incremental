@@ -1,0 +1,26 @@
+{
+  "name": "model",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "lake",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "batch": {
+        "type": "String"
+      }
+    },
+    "type": "Json",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "CONTAINER",
+        "folderPath": {
+          "type": "Expression",
+          "value": "@dataset().batch"
+        },
+        "fileName": "model.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "account_folder",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "lake",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "batch": {
+        "type": "String"
+      }
+    },
+    "type": "Binary",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "CONTAINER",
+        "folderPath": {
+          "type": "Expression",
+          "value": "@concat(dataset().batch, '/account')"
+        }
+      }
+    }
+  }
+}

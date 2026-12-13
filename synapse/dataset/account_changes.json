@@ -1,0 +1,14 @@
+{
+  "name": "account_changes",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "serverless",
+      "type": "LinkedServiceReference"
+    },
+    "type": "AzureSqlTable",
+    "typeProperties": {
+      "schema": "dbo",
+      "table": "account_changes"
+    }
+  }
+}
